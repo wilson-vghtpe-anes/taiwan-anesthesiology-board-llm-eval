@@ -269,9 +269,12 @@ def app1():
                f"{pct(a_other)}% on the other {n_items_other} items. The comparison "
                "between periods without these items is reported in the Results of the "
                "manuscript.")
-    para(doc, "Note on reproducibility. The similarity values above are those recorded "
-              "when the rule was applied (file out/analysis_ABT_v115/V0_item_reuse.csv "
-              "in the project archive).", italic=True, size=8.5)
+    para(doc, "Note on reproducibility. The similarity values are computed with "
+              "difflib.SequenceMatcher in Python after NFKC normalization, lowercasing "
+              "and removal of punctuation and spaces; pairs failing a quick-ratio "
+              "prefilter of 0.8 are recorded as 0. The script src/14_item_reuse.py "
+              "reproduces the file out/analysis_ABT_v115/V0_item_reuse.csv byte for byte.",
+              italic=True, size=8.5)
     save(doc, 1)
 
 
