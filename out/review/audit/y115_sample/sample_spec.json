@@ -1,0 +1,13 @@
+{
+  "seed": 20260904,
+  "mode": "random_sample",
+  "methods": [
+    "declaration"
+  ],
+  "n": 100,
+  "population": 7547,
+  "population_all_auto": 7618,
+  "source": "out/extracted_115.jsonl",
+  "responses": "out/responses_115.jsonl",
+  "population_sha8": "d8d717bf"
+}

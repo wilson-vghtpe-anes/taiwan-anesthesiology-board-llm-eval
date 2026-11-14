@@ -1,0 +1,232 @@
+# 施測設定 —— 定稿後凍結，不得依成績調整
+#
+# 設計決定（見研究協定 §5、§6）:
+#   * 跨家族比較採「配對層級」：三家 × 三層級 = 9 個模型。
+#     若拿一家的旗艦對上另一家的廉價款，結論只會反映選model的偏好，
+#     而非家族差異。配對後「家族」與「層級」才能各自估計。
+#   * 層級的定義是「各家自己的產品定位」（旗艦 / 主力 / 輕量），不是價格。
+#     Google 的定價與另兩家不對齊（gemini-3.7-flash 是其最新主力機種，
+#     價格卻低於另兩家的主力層），故價格另以欄位揭露，不用來定義層級。
+#   * thinking / reasoning 一律使用各模型的預設值（決策 A）。
+#     Fable 5 無法關閉思考、Haiku 4.5 預設不思考，強行「對齊」做不到，
+#     也會製造虛假的可比性。本研究比較的是「預設設定下的模型」，
+#     此限制須在論文方法與限制中明白揭露。
+#   * 取樣參數同樣不覆寫。Claude 5 系列在適應性思考下通常不接受
+#     temperature=0，故不以貪婪解碼作為主要分析；隨機性改以每題重複
+#     5 次來描述（多數決正確率＋unanimity rate）。
+
+# 筆試實際舉行日期。用於把每個模型分派到污染分析的截止日組別
+# （協定 §10.1）；分組由 training_cutoff 與此日期程式化推導，不手動填寫。
+exam_dates:
+  113: 2024-10-06
+  114: 2025-10-05
+  115: 2026-10-04   # v3 新增（2026-10-25 使用者提供）。九個模型的訓練截止日最晚 2026-05，全數早於此日
+
+corpus: data/corpus.jsonl
+answers: data/answers.csv
+out: out/responses.jsonl
+
+rounds: 5              # 每個 模型×條件×題目 的獨立作答次數
+conditions: [A, B, C]  # A=無 system prompt, B=中文, C=英文（見 prompt_spec.json）
+
+sampling:
+  mode: default        # 不覆寫 temperature / top_p，使用各家預設
+  max_tokens: 8192     # 上限而非目標；設高以免思考型模型被截斷
+
+runtime:
+  concurrency:
+    anthropic: 8
+    openai: 8
+    google: 8    # 2026-09-03：曾調到 32，結果只是更快撞上每日配額並
+                 # 產生上千筆 429。瓶頸是配額不是併發，維持 8。
+  max_retries: 6
+  timeout_seconds: 300
+
+# 額外施測臂。主要臂（default）為 9 模型 × 3 條件 × 5 回合。
+#
+# haiku-thinking：九個模型中，只有 claude-haiku-4-5 與 gemini-3.1-flash-lite
+#   預設不思考，其餘七個預設思考。而 Claude 5 系列無法關閉思考
+#   （output_config.effort 最低只到 low），Gemini 3.1 Pro 亦然。
+#   因此「有無思考」這個變數只在 claude-haiku-4-5 身上可操作。
+#   本臂用以檢驗：economy 層級 Anthropic 落後（若有），是模型能力所致，
+#   還是僅因預設未開思考。
+#   本臂固定在條件 A（不給 system prompt、不提示角色），唯一的變動是開啟
+#   thinking，故效果可直接歸因。
+#
+#   兩個世代要求互斥的參數形狀（2026-09-02 實測）：
+#     Claude 5（opus-5 / sonnet-5）只接受 {type: adaptive}，
+#       傳 enabled 會回 400；effort 走另一個參數 output_config.effort，
+#       本研究不覆寫，使用 adaptive 的自身行為。
+#     Claude 4.5（haiku-4-5）只接受 {type: enabled, budget_tokens: N}，
+#       傳 adaptive 會回「adaptive thinking is not supported on this model」。
+#   因此本臂無法對三個模型施加相同設定，此限制須於論文中揭露。
+#   budget_tokens 為上限而非目標：實測思考量遠低於此值，代表預算不是
+#   綁束條件，本臂測的是「有無思考」而非「預算大小」。
+arms:
+  # 2026-09-02 決定：本臂暫不納入本次經費申請範圍，程式與設定保留備用。
+  # 要執行時：python src/3_run.py --arm haiku-thinking
+  haiku-thinking:
+    funded: false
+    note: "claude-haiku-4-5 開啟 extended thinking，條件 A（未納入本次預算）"
+    models: [claude-haiku-4-5-20251001]
+    conditions: [A]
+    thinking_by_model:
+      claude-haiku-4-5-20251001: {type: enabled, budget_tokens: 4096}
+
+models:
+  - id: claude-opus-5
+    provider: anthropic
+    family: anthropic
+    tier: frontier
+    price_in: 5.0
+    price_out: 25.0
+    training_cutoff: 2026-05
+    # 2026-09-02 直接探測：不傳 thinking 參數時仍回傳 thinking 區塊，
+    # 且明確傳 {type: adaptive} 的行為與預設相同 → 預設即為 adaptive。
+    # 亦無法關閉：output_config.effort 只接受 low/medium/high/xhigh/max。
+    thinking_default: adaptive
+    thinking_default_source: measured
+
+  - id: gpt-5.6-sol
+    provider: openai
+    family: openai
+    tier: frontier
+    price_in: 4.0
+    price_out: 20.0
+    training_cutoff: 2026-02-16
+    thinking_default: reasoning-default   # 實測確認開啟
+    thinking_default_source: measured
+
+  - id: gemini-3.1-pro-preview
+    provider: google
+    family: google
+    tier: frontier
+    price_in: 2.0            # <200k context 級距；長脈絡級距為 4.0 / 18.0
+    price_out: 12.0
+    training_cutoff: 2025-01      # 來源：Gemini 3 開發指南「Gemini 3 models have a
+                                  # knowledge cutoff of January 2025」
+    thinking_default: high         # 實測平均 673 thinking tokens
+    thinking_default_source: measured
+    # preview 版：Google 可能無預告更動或下架。須記錄每次回應的
+    # model_version，並在論文限制中揭露（協定 §5.2、§11）。
+
+  - id: claude-sonnet-5
+    provider: anthropic
+    family: anthropic
+    tier: mid
+    price_in: 2.0
+    price_out: 10.0
+    training_cutoff: 2026-01
+    # 預設即 adaptive，且無法關閉。adaptive 會依題目難度決定是否思考：
+    # 探測用的簡單題未產生思考區塊，較難的題目則會。
+    thinking_default: adaptive
+    thinking_default_source: measured
+
+  - id: gpt-5.6-terra
+    provider: openai
+    family: openai
+    tier: mid
+    price_in: 2.0
+    price_out: 12.0
+    training_cutoff: 2026-02-16
+    thinking_default: reasoning-default   # 實測確認開啟
+    thinking_default_source: measured
+
+  - id: gemini-3.7-flash
+    provider: google
+    family: google
+    tier: mid
+    price_in: 0.75           # 促銷價，2026-12-31 止；之後 1.50 / 7.50
+    price_out: 3.75
+    training_cutoff: 2026-03
+    thinking_default: medium       # 實測平均 353 thinking tokens
+    thinking_default_source: measured
+
+  # v3 新增（2026-10-25）。Google 自 2026 年 9 月起把 gemini-3.7-flash 的請求自動導向本模型
+  # （官方 deprecations 頁），3.7 已無法取得。本模型補測 113／114／115 三個年度，
+  # 115 年的 Google 中階格以本模型代替；不得與 v1 的 gemini-3.7-flash 資料混為同一模型。
+  - id: gemini-3.8-flash
+    provider: google
+    family: google
+    tier: mid
+    price_in: 0.75           # 至 2026-12-31；之後 1.50 / 7.50。批次五折
+    price_out: 3.75
+    training_cutoff: 2026-03
+    training_cutoff_source: reported   # 官方 model card 未載明；第三方整理多報 2026-03。
+                                       # 2026-09 發布，故必早於 115 年筆試（2026-10-04）
+    thinking_default: on               # 2026-10-25 冒煙測試經 3.7 導向的 4 則皆回傳 reasoning tokens
+    thinking_default_source: measured
+    v3_only: true            # 不在 v1 施測名單；v3 依 --models 明列才施測
+
+  - id: claude-haiku-4-5-20251001
+    provider: anthropic
+    family: anthropic
+    tier: economy
+    price_in: 1.0
+    price_out: 5.0
+    training_cutoff: 2025-07
+    # 預設關閉（文件與實測一致），且是三個 Anthropic 模型中唯一
+    # 能以 {type: enabled, budget_tokens: N} 開啟思考者。
+    thinking_default: "off"
+    thinking_default_source: measured
+    # 訓練截止可能早於 114 年考試，是天然的部分污染對照組（協定 §10.1）
+
+  - id: gpt-5.6-luna
+    provider: openai
+    family: openai
+    tier: economy
+    price_in: 0.20
+    price_out: 1.20
+    training_cutoff: 2026-02-16
+    thinking_default: reasoning-default   # 實測確認開啟
+    thinking_default_source: measured
+
+  - id: gemini-3.1-flash-lite
+    provider: google
+    family: google
+    tier: economy
+    price_in: 0.25
+    price_out: 1.50
+    # 本模型的 model card 未載明截止日。推定依據有二：(1) Gemini 3 開發指南
+    # 的系列層級陳述；(2) 姊妹機種 gemini-3.1-flash-lite-image 的 model card
+    # 明文「knowledge cutoff date ... was January 2025」。
+    # 此為推定值，須在論文中標示，並預先登錄剔除本模型的敏感度分析（協定 §10.1）。
+    training_cutoff: 2025-01
+    training_cutoff_source: inferred
+    # 官方文件未載明。2026-09-02 冒煙測試實測：6 次呼叫均未回傳
+    # thoughts_token_count，輸出全為可見文字，判定為預設關閉。
+    thinking_default: "off"
+    thinking_default_source: measured
+
+# ===========================================================================
+# v2 重分析：選擇層與計分規則
+# ---------------------------------------------------------------------------
+# 這兩個區塊只有 AI寫考古題比較_v2 有。v1 把這些決定寫死在程式裡，v2 把它們
+# 拉到設定檔，讓「換一組模型／條件」或「換一種分母」變成改設定而不是改程式。
+# 全部留空時，4_score.py 的行為與 v1 完全相同（v1 的輸出可逐位元重現）。
+#
+# 重要：v2 的這些選擇是在看過 v1 結果之後才決定的，屬事後（post hoc）決策，
+#       撰稿時必須如此標示。見 PROVENANCE.md。
+# ===========================================================================
+
+selection:
+  id: "ABT"       # 選擇組代號，成為輸出檔名後綴（out/scored_ABT.csv、out/analysis_ABT/）。
+                  # 留空＝不加後綴，沿用 v1 的檔名與結果。
+                  # 2026-10-31 使用者定案 ABT（AB＋截斷回應人工覆核）為主要分析。
+                  # v2 的 AB 保留作對照：4_score.py --selection AB --truncation-verdicts none
+  models: []      # 空＝全部九個。例：[claude-opus-5, gpt-5.6-sol, gemini-3.1-pro-preview]
+  conditions: [A, B]   # 2026-09-19 使用者定案：本輪只保留條件 A（無 system prompt）
+                       # 與條件 B（中文 system prompt）。條件 C（英文 system prompt）
+                       # 的回應**留在磁碟上**（responses.jsonl 未動），只是不進本輪分析；
+                       # 因此捨棄的是 D4 語言對比這個研究問題，不是資料。
+  items: all      # all／題號清單／{years: [113], ids: [...]}。本輪不重選題目。
+
+scoring:
+  multi_rule: any        # any＝113-074 選到任一可接受選項即算對（v1 定案）
+                         # exact＝必須與全部可接受選項完全相符
+  noncommit: incorrect   # incorrect＝MULTI/NONE/UNCLEAR 留在分母並計為答錯（v1 的 D1）
+                         # exclude＝把未承諾單選者排除在分母之外
+  majority_include_noncommit: false   # 多數決是否讓「未承諾」當成一種答案參與投票
+  truncation_verdicts: out/review/truncation/review_sheet_rater.csv
+                         # 截斷回應一律標註（scored 的 truncated 欄）並人工覆核能否讀出答案；
+                         # 這份判定蓋過自動與覆核判定。留空＝不套用

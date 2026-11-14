@@ -1,0 +1,14 @@
+{
+  "seed": null,
+  "mode": "census",
+  "methods": [
+    "negative_declaration",
+    "sole_paren"
+  ],
+  "n": 104,
+  "population": 104,
+  "population_all_auto": 2757,
+  "source": "out/extracted_g38.jsonl",
+  "responses": "out/responses_g38.jsonl",
+  "population_sha8": "73c6529c"
+}

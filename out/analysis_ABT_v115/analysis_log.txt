@@ -1,0 +1,391 @@
+
+==============================================================================
+0. 資料
+==============================================================================
+設定  selection=ABT_v115  主要條件=A  等價界=±5pp  校正=holm  及格線=60%
+輸入  out/scored_ABT_v115.csv
+scored_ABT_v115.csv    8910 則
+模型 9   條件 2   題目 99   回合 5 
+隨機猜對基準線 0.2500 （逐題 1/選項數 取平均；本題庫有 18 題五選一，不是固定的 0.25）
+注意： 2 則尚未取得判定（回應為空者屬正常）
+標註截斷 28 則：讀出單一答案 9 則、未承諾 19 則
+
+==============================================================================
+1. 主要分析：九個模型的正確率（條件 A、單次作答、分母一）
+==============================================================================
+
+── 1a. GEE（binomial／logit，exchangeable，叢集＝題目，sandwich SE） ──────────────
+收斂: 是   叢集數: 99 
+Analysis of 'Wald statistic' Table
+Model: binomial, link: logit
+Response: correct
+Terms added sequentially (first to last)
+
+      Df     X2 P(>|Chi|)    
+model  8 33.529 4.943e-05 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+ model                      prob     SE   df lower.CL upper.CL
+ claude-haiku-4-5-20251001 0.749 0.0379 4446    0.668    0.816
+ claude-opus-5             0.939 0.0218 4446    0.880    0.970
+ claude-sonnet-5           0.891 0.0277 4446    0.824    0.935
+ gemini-3.1-flash-lite     0.796 0.0370 4446    0.714    0.859
+ gemini-3.1-pro-preview    0.915 0.0262 4446    0.848    0.954
+ gemini-3.8-flash          0.929 0.0241 4446    0.865    0.964
+ gpt-5.6-luna              0.885 0.0290 4446    0.815    0.931
+ gpt-5.6-sol               0.913 0.0253 4446    0.849    0.952
+ gpt-5.6-terra             0.895 0.0267 4446    0.830    0.937
+
+Covariance estimate used: vbeta 
+Confidence level used: 0.95 
+Intervals are back-transformed from the logit scale 
+
+── 1b. 兩兩比較（F1 家族，36 個對比，Holm 校正） ──────────────────────────────────────
+顯著的對比（Holm 校正後 p < .05）: 13 ／ 36 
+                                                 contrast odds.ratio  p.value
+1           (claude-haiku-4-5-20251001) / (claude-opus-5)      0.193 0.000122
+5        (claude-haiku-4-5-20251001) / (gemini-3.8-flash)      0.228 0.000274
+10              (claude-opus-5) / (gemini-3.1-flash-lite)      3.973 0.000407
+6            (claude-haiku-4-5-20251001) / (gpt-5.6-luna)      0.389 0.002525
+8           (claude-haiku-4-5-20251001) / (gpt-5.6-terra)      0.351 0.003153
+4  (claude-haiku-4-5-20251001) / (gemini-3.1-pro-preview)      0.277 0.003821
+7             (claude-haiku-4-5-20251001) / (gpt-5.6-sol)      0.285 0.004900
+2         (claude-haiku-4-5-20251001) / (claude-sonnet-5)      0.366 0.006436
+23           (gemini-3.1-flash-lite) / (gemini-3.8-flash)      0.297 0.006776
+25                (gemini-3.1-flash-lite) / (gpt-5.6-sol)      0.371 0.018179
+22     (gemini-3.1-flash-lite) / (gemini-3.1-pro-preview)      0.362 0.041321
+16            (claude-sonnet-5) / (gemini-3.1-flash-lite)      2.093 0.044858
+
+── 1c. 每個模型 vs 及格線 60% 與 vs 隨機基準線（題目叢集的配對區間） ───────────────────────────
+                     model   acc    lo    hi pass60 above_chance
+ claude-haiku-4-5-20251001 0.749 0.674 0.825   TRUE         TRUE
+             claude-opus-5 0.939 0.896 0.983   TRUE         TRUE
+           claude-sonnet-5 0.891 0.836 0.946   TRUE         TRUE
+     gemini-3.1-flash-lite 0.796 0.722 0.870   TRUE         TRUE
+    gemini-3.1-pro-preview 0.915 0.863 0.967   TRUE         TRUE
+          gemini-3.8-flash 0.929 0.881 0.977   TRUE         TRUE
+              gpt-5.6-luna 0.885 0.827 0.943   TRUE         TRUE
+               gpt-5.6-sol 0.913 0.863 0.964   TRUE         TRUE
+             gpt-5.6-terra 0.895 0.842 0.948   TRUE         TRUE
+
+pass60 = 95% 區間下界高於 60%；above_chance = 下界高於 0.2500 
+
+同一判定改用 GEE 的 logit 反轉區間（稿件採用此版）
+                     model   acc    lo    hi pass60 above_chance
+ claude-haiku-4-5-20251001 0.749 0.668 0.816   TRUE         TRUE
+             claude-opus-5 0.939 0.880 0.970   TRUE         TRUE
+           claude-sonnet-5 0.891 0.824 0.935   TRUE         TRUE
+     gemini-3.1-flash-lite 0.796 0.714 0.859   TRUE         TRUE
+    gemini-3.1-pro-preview 0.915 0.848 0.954   TRUE         TRUE
+          gemini-3.8-flash 0.929 0.865 0.964   TRUE         TRUE
+              gpt-5.6-luna 0.885 0.815 0.931   TRUE         TRUE
+               gpt-5.6-sol 0.913 0.849 0.952   TRUE         TRUE
+             gpt-5.6-terra 0.895 0.830 0.937   TRUE         TRUE
+兩種區間對及格／高於基準線的判定不一致的模型數: 0 
+
+── 1d. 敏感度：多數決正確率 → Cochran's Q（9 個相關樣本） ───────────────────────────────
+Cochran's Q = 65.15  df = 8  p = 4.51e-11 
+多數決正確率:
+            maj.claude-opus-5          maj.gemini-3.8-flash    maj.gemini-3.1-pro-preview 
+                        0.949                         0.929                         0.919 
+             maj.gpt-5.6-luna               maj.gpt-5.6-sol             maj.gpt-5.6-terra 
+                        0.909                         0.909                         0.909 
+          maj.claude-sonnet-5     maj.gemini-3.1-flash-lite maj.claude-haiku-4-5-20251001 
+                        0.899                         0.798                         0.737 
+
+==============================================================================
+2. 條件效應（system prompt）
+==============================================================================
+
+── 2a. GEE 含 模型×條件 交互項 ─────────────────────────────────────────────────
+收斂: 是 
+Analysis of 'Wald statistic' Table
+Model: binomial, link: logit
+Response: correct
+Terms added sequentially (first to last)
+
+                Df     X2 P(>|Chi|)    
+model            8 43.163 8.186e-07 ***
+condition        1  0.955    0.3284    
+model:condition  8  6.093    0.6368    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+── 2b. 每個模型的條件對比（F2 家族，每模型 1 個，Holm 校正） ────────────────────────────────
+A vs B = system prompt 效應。本選擇組無條件 C，故無語言效應（D4）對比。
+
+                     model contrast odds.ratio p.value
+ claude-haiku-4-5-20251001    A / B      1.066  0.6287
+             claude-opus-5    A / B      1.036  0.8349
+           claude-sonnet-5    A / B      0.897  0.4706
+     gemini-3.1-flash-lite    A / B      1.154  0.3514
+    gemini-3.1-pro-preview    A / B      0.922  0.5799
+          gemini-3.8-flash    A / B      0.969  0.7587
+              gpt-5.6-luna    A / B      1.100  0.4321
+               gpt-5.6-sol    A / B      1.026  0.8169
+             gpt-5.6-terra    A / B      1.265  0.0734
+
+── 2d. 逐模型的 system prompt 反應（描述性；交互項顯著時必須看這張表） ─────────────────────────
+交互項顯著、但每個模型的對比經 Holm 校正後都不顯著，意思是各模型的
+反應方向不同、互相抵銷。只報平均會把這件事蓋掉。
+
+**效果拆成兩層**：分母一把未承諾計為答錯，所以 B−A 的提升可能只是
+「system prompt 讓模型願意承諾單選」，未必是判斷變準。分母二剔除未承諾者，
+剩下的差才是「它想選的那個選項有沒有變準」。兩者相減即格式效應。
+
+【分母一】正確率與 system prompt 的效果（個百分點，95% 配對區間）
+                      模型    A    B              B−A
+ claude-haiku-4-5-20251001 74.9 73.7 -1.2 [-6.2,+3.8]
+             claude-opus-5 93.9 93.7 -0.2 [-2.1,+1.7]
+           claude-sonnet-5 89.1 90.1 +1.0 [-1.7,+3.8]
+     gemini-3.1-flash-lite 79.6 77.2 -2.4 [-7.6,+2.7]
+    gemini-3.1-pro-preview 91.5 92.1 +0.6 [-1.6,+2.8]
+          gemini-3.8-flash 92.9 93.1 +0.2 [-1.1,+1.5]
+              gpt-5.6-luna 88.5 87.5 -1.0 [-3.5,+1.5]
+               gpt-5.6-sol 91.3 91.1 -0.2 [-2.0,+1.6]
+             gpt-5.6-terra 89.5 87.1 -2.4 [-5.3,+0.4]
+
+【拆解】提升有多少只是「肯好好作答」而非判斷變準
+                      模型 未承諾 A 未承諾 B B−A 分母一 B−A 分母二 格式效應
+ claude-haiku-4-5-20251001    0.61%    0.00%       -1.2       -1.4     +0.2
+             claude-opus-5    0.00%    0.00%       -0.2       -0.2     +0.0
+           claude-sonnet-5    0.61%    0.20%       +1.0       +0.4     +0.6
+     gemini-3.1-flash-lite    1.21%    0.00%       -2.4       -2.7     +0.3
+    gemini-3.1-pro-preview    2.02%    0.61%       +0.6       -0.0     +0.6
+          gemini-3.8-flash    0.61%    0.20%       +0.2       +0.3     -0.1
+              gpt-5.6-luna    0.00%    0.40%       -1.0       -0.9     -0.2
+               gpt-5.6-sol    0.20%    0.00%       -0.2       -0.4     +0.2
+             gpt-5.6-terra    1.21%    0.61%       -2.4       -3.0     +0.6
+格式效應 = 分母一的差 − 分母二的差，即「純粹因為肯作答而多拿的分」。
+
+**統計警語：分母二是對後處理變項條件化。** 是否承諾單選本身就受條件影響
+（條件 A 的未承諾率是 B 的 3 倍），所以分母二比較的兩組不是同一批
+作答機會，嚴格說不是「判斷品質」的無偏估計，可能有選擇偏誤。
+本拆解只作**描述性上下界**用：格式效應的量級不會超過未承諾率，
+實測也確實如此（最大 1.9 點 vs 未承諾率 2.3%）。不可寫成因果中介分析。
+
+【方向】以分母一的 B−A 判讀（本選擇組無條件 C）
+                      模型          B
+ claude-haiku-4-5-20251001 中文無定論
+             claude-opus-5 中文無定論
+           claude-sonnet-5 中文無定論
+     gemini-3.1-flash-lite 中文無定論
+    gemini-3.1-pro-preview 中文無定論
+          gemini-3.8-flash 中文無定論
+              gpt-5.6-luna 中文無定論
+               gpt-5.6-sol 中文無定論
+             gpt-5.6-terra 中文無定論
+
+區間不含 0 者才算有方向。此處未做多重比較校正（描述性），
+正式推論以 2b 的 Holm 校正結果為準。
+
+── 2c. B vs C 單獨列出（語言效應） ───────────────────────────────────────────────
+選擇組只有條件 A/B，沒有 B 對 C 的對比可做，本小節跳過。
+（語言效應是 D4 的驗證性對比；捨棄條件 C 等於放棄這個研究問題。）
+
+==============================================================================
+3. 家族與層級
+==============================================================================
+Analysis of 'Wald statistic' Table
+Model: binomial, link: logit
+Response: correct
+Terms added sequentially (first to last)
+
+            Df      X2 P(>|Chi|)    
+family       2  5.7882 0.0553495 .  
+tier         2 14.7186 0.0006366 ***
+family:tier  4 22.5118 0.0001585 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+family = anthropic:
+ tier      prob     SE   df lower.CL upper.CL
+ economy  0.749 0.0379 4446    0.668    0.816
+ mid      0.891 0.0277 4446    0.824    0.935
+ frontier 0.939 0.0218 4446    0.880    0.970
+
+family = google:
+ tier      prob     SE   df lower.CL upper.CL
+ economy  0.796 0.0370 4446    0.714    0.859
+ mid      0.929 0.0241 4446    0.865    0.964
+ frontier 0.915 0.0262 4446    0.848    0.954
+
+family = openai:
+ tier      prob     SE   df lower.CL upper.CL
+ economy  0.885 0.0290 4446    0.815    0.931
+ mid      0.895 0.0267 4446    0.830    0.937
+ frontier 0.913 0.0253 4446    0.849    0.952
+
+Covariance estimate used: vbeta 
+Confidence level used: 0.95 
+Intervals are back-transformed from the logit scale 
+
+**層級是各家自己的產品定位，不是共同尺度。**
+實測 Google 的 mid 勝過 OpenAI 的 frontier，故交互項必須保留，
+不可只報 tier 的主效果。每個家族只有 3 個模型，家族層級以描述為主。
+
+==============================================================================
+4. 未承諾單選率（次要結果指標；原研究未報告此量）
+==============================================================================
+                     model noncommit.A noncommit.B
+ claude-haiku-4-5-20251001     0.00606     0.00000
+             claude-opus-5     0.00000     0.00000
+           claude-sonnet-5     0.00606     0.00202
+     gemini-3.1-flash-lite     0.01212     0.00000
+    gemini-3.1-pro-preview     0.02020     0.00606
+          gemini-3.8-flash     0.00606     0.00202
+              gpt-5.6-luna     0.00000     0.00404
+               gpt-5.6-sol     0.00202     0.00000
+             gpt-5.6-terra     0.01212     0.00606
+
+條件對未承諾率的效應（合併九個模型）
+ contrast odds.ratio   SE   df null t.ratio p.value
+ A / B          3.22 1.47 8908    1   2.558  0.0106
+
+Tests are performed on the log odds ratio scale 
+
+==============================================================================
+5. 回合間穩定度
+==============================================================================
+                     model condition single unanimity
+ claude-haiku-4-5-20251001         A  0.749     0.727
+ claude-haiku-4-5-20251001         B  0.737     0.677
+             claude-opus-5         A  0.939     0.949
+             claude-opus-5         B  0.937     0.939
+           claude-sonnet-5         A  0.891     0.899
+           claude-sonnet-5         B  0.901     0.919
+     gemini-3.1-flash-lite         A  0.796     0.808
+     gemini-3.1-flash-lite         B  0.772     0.768
+    gemini-3.1-pro-preview         A  0.915     0.919
+    gemini-3.1-pro-preview         B  0.921     0.949
+          gemini-3.8-flash         A  0.929     0.949
+          gemini-3.8-flash         B  0.931     0.929
+              gpt-5.6-luna         A  0.885     0.899
+              gpt-5.6-luna         B  0.875     0.859
+               gpt-5.6-sol         A  0.913     0.909
+               gpt-5.6-sol         B  0.911     0.949
+             gpt-5.6-terra         A  0.895     0.889
+             gpt-5.6-terra         B  0.871     0.929
+
+unanimity = 5 回合都作答且都選同一個選項的題目比例（不論對錯）
+
+── 5b. 作答一致性的分佈（每題 5 回合的票數集中度） ─────────────────────────────────────────
+
+每題最大票數 k 的分佈（題數；k5＝五回合同一答案）
+                     model condition k5 k4 k3 k2 k1 pct_k5 mean_k mean_distinct
+             claude-opus-5         A 94  2  3  0  0   94.9   4.92          1.07
+          gemini-3.8-flash         A 94  2  2  1  0   94.9   4.91          1.06
+    gemini-3.1-pro-preview         A 91  6  1  1  0   91.9   4.89          1.11
+               gpt-5.6-sol         A 90  4  4  1  0   90.9   4.85          1.10
+           claude-sonnet-5         A 89  3  6  1  0   89.9   4.82          1.11
+              gpt-5.6-luna         A 89  5  5  0  0   89.9   4.85          1.10
+             gpt-5.6-terra         A 88  4  7  0  0   88.9   4.82          1.11
+     gemini-3.1-flash-lite         A 80 11  5  3  0   80.8   4.70          1.26
+ claude-haiku-4-5-20251001         A 72 11 15  1  0   72.7   4.56          1.32
+    gemini-3.1-pro-preview         B 94  3  1  1  0   94.9   4.92          1.06
+               gpt-5.6-sol         B 94  3  1  1  0   94.9   4.92          1.06
+             claude-opus-5         B 93  4  2  0  0   93.9   4.92          1.07
+          gemini-3.8-flash         B 92  4  3  0  0   92.9   4.90          1.07
+             gpt-5.6-terra         B 92  1  5  1  0   92.9   4.86          1.09
+           claude-sonnet-5         B 91  4  4  0  0   91.9   4.88          1.09
+              gpt-5.6-luna         B 85  4  7  3  0   85.9   4.73          1.19
+     gemini-3.1-flash-lite         B 76 11 11  1  0   76.8   4.64          1.25
+ claude-haiku-4-5-20251001         B 67 19 11  2  0   67.7   4.53          1.36
+
+ k5 比例（每格 192 題）
+  claude-opus-5                A  94.9% ###############################################
+  gemini-3.8-flash             A  94.9% ###############################################
+  gemini-3.1-pro-preview       A  91.9% ##############################################
+  gpt-5.6-sol                  A  90.9% #############################################
+  claude-sonnet-5              A  89.9% #############################################
+  gpt-5.6-luna                 A  89.9% #############################################
+  gpt-5.6-terra                A  88.9% ############################################
+  gemini-3.1-flash-lite        A  80.8% ########################################
+  claude-haiku-4-5-20251001    A  72.7% ####################################
+  gemini-3.1-pro-preview       B  94.9% ###############################################
+  gpt-5.6-sol                  B  94.9% ###############################################
+  claude-opus-5                B  93.9% ###############################################
+  gemini-3.8-flash             B  92.9% ##############################################
+  gpt-5.6-terra                B  92.9% ##############################################
+  claude-sonnet-5              B  91.9% ##############################################
+  gpt-5.6-luna                 B  85.9% ###########################################
+  gemini-3.1-flash-lite        B  76.8% ######################################
+  claude-haiku-4-5-20251001    B  67.7% ##################################
+
+── 5c. 一致性 × 正確性（一致但答錯＝系統性錯誤，不是取樣雜訊） ───────────────────────────────────
+                     model condition n_item 一致正確 一致答錯 分歧正確 分歧答錯 pct_一致答錯
+ claude-haiku-4-5-20251001         A     99       63        9       10       17         9.09
+             claude-opus-5         A     99       90        4        4        1         4.04
+           claude-sonnet-5         A     99       83        6        6        4         6.06
+     gemini-3.1-flash-lite         A     99       72        8        7       12         8.08
+    gemini-3.1-pro-preview         A     99       87        4        4        4         4.04
+          gemini-3.8-flash         A     99       90        4        2        3         4.04
+              gpt-5.6-luna         A     99       82        7        8        2         7.07
+               gpt-5.6-sol         A     99       87        3        3        6         3.03
+             gpt-5.6-terra         A     99       83        5        6        5         5.05
+ claude-haiku-4-5-20251001         B     99       59        8       15       17         8.08
+             claude-opus-5         B     99       90        3        3        3         3.03
+           claude-sonnet-5         B     99       85        6        5        3         6.06
+     gemini-3.1-flash-lite         B     99       64       12       13       10        12.12
+    gemini-3.1-pro-preview         B     99       90        4        1        4         4.04
+          gemini-3.8-flash         B     99       88        4        5        2         4.04
+              gpt-5.6-luna         B     99       80        5        6        8         5.05
+               gpt-5.6-sol         B     99       87        7        3        2         7.07
+             gpt-5.6-terra         B     99       83        9        3        4         9.09
+一致＝5 回合都作答且同一選項；正確＝眾數標籤正確（平手不算正確）。
+「一致答錯」是模型穩定地選錯，重複施測救不了；「分歧」才是取樣雜訊，
+多數決對它有用。兩者的比例決定了『多跑幾次』能不能提高分數。
+
+── 5d. 單次正確率依一致性分層（合併模型） ───────────────────────────────────────────────
+ condition k_mode n_cell single_acc
+         A      5    787       93.6
+         A      4     48       49.6
+         A      3     48       42.9
+         A      2      8       25.0
+         B      5    784       92.6
+         B      4     53       54.3
+         B      3     45       44.0
+         B      2      9       35.6
+n_cell＝題目×模型的格數（非題數）。這是描述性關聯，不是因果：
+難題同時造成低一致與低正確，兩者共因。
+
+── 5e. 一致率的模型間對比（條件 A，題目為叢集，Holm 校正） ───────────────────────────────────
+收斂: 是   叢集數: 99 
+Analysis of 'Wald statistic' Table
+Model: binomial, link: logit
+Response: unan
+Terms added sequentially (first to last)
+
+      Df     X2 P(>|Chi|)    
+model  8 28.904 0.0003297 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+ model                      prob     SE  df lower.CL upper.CL
+ claude-haiku-4-5-20251001 0.727 0.0448 882    0.631    0.806
+ claude-opus-5             0.949 0.0220 882    0.884    0.979
+ claude-sonnet-5           0.899 0.0303 882    0.822    0.945
+ gemini-3.1-flash-lite     0.808 0.0396 882    0.718    0.874
+ gemini-3.1-pro-preview    0.919 0.0274 882    0.847    0.959
+ gemini-3.8-flash          0.949 0.0220 882    0.884    0.979
+ gpt-5.6-luna              0.899 0.0303 882    0.822    0.945
+ gpt-5.6-sol               0.909 0.0289 882    0.834    0.952
+ gpt-5.6-terra             0.889 0.0316 882    0.810    0.937
+
+Covariance estimate used: vbeta 
+Confidence level used: 0.95 
+Intervals are back-transformed from the logit scale 
+校正後顯著的模型對比: 6 ／ 36 
+
+條件對一致率的效應（合併模型）
+ contrast odds.ratio  SE   df null t.ratio p.value
+ A / B          1.03 0.1 1780    1   0.332  0.7401
+
+Tests are performed on the log odds ratio scale 
+
+**尺度警語：** 每題只有 5 次抽樣，k 是一個很粗的穩定度估計，
+單一題目的 k 不可解讀；只能看跨 192 題的分佈。擾動輪是 3 回合，
+尺度不同，未併入本節。
+
+==============================================================================
+完成（--stop_after=5：只跑第 0–5 節）
+==============================================================================
+輸出目錄: C:\Wilson\醫學\麻醉科\研究\AI寫考古題比較_v3\out\analysis_ABT_v115 

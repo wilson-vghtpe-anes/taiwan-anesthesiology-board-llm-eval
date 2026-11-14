@@ -1,0 +1,7 @@
+"model","condition","n_truncated","n_committed"
+"claude-sonnet-5","A",1,0
+"gemini-3.1-pro-preview","A",15,5
+"gemini-3.8-flash","A",5,2
+"claude-sonnet-5","B",1,0
+"gemini-3.1-pro-preview","B",5,2
+"gemini-3.8-flash","B",1,0

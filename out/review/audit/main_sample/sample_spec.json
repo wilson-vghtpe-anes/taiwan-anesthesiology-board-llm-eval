@@ -1,0 +1,8 @@
+{
+  "seed": 20260904,
+  "n": 200,
+  "population": 25134,
+  "source": "out/extracted.jsonl",
+  "responses": "out/responses.jsonl",
+  "population_sha8": "247abf40"
+}
