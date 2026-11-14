@@ -79,7 +79,7 @@ TXT = {
 
 
 def count(n, lang):
-    """中文稿一律千分位；英文稿依 JMIR 體例，五位數以上才加千分位。"""
+    """中文稿一律千分位；英文稿五位數以上才加千分位（沿用 JMIR 體例，BMC 未規定）。"""
     return f"{n:,}" if lang == "zh" or n >= 10000 else str(n)
 
 

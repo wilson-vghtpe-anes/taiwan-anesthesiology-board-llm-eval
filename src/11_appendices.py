@@ -1,6 +1,6 @@
-"""產生投稿用 Multimedia Appendix 1–8（英文 .docx），全部由既有輸出重建。
+"""產生投稿用 Additional file 1–8（英文 .docx），全部由既有輸出重建。
 
-    python src/11_appendices.py            → paper/appendices/Multimedia_Appendix_{1..8}.docx
+    python src/11_appendices.py            → paper/appendices/Additional_file_{1..8}.docx
 
 編號依正文首次引用順序（JMIR 要求）：
   1 排除題與 2026 年重用舊題文字      5 截斷回應覆核規則與結果
@@ -196,7 +196,7 @@ def shade(cell, hexcolor):
 
 def save(doc, n):
     DST.mkdir(parents=True, exist_ok=True)
-    p = DST / f"Multimedia_Appendix_{n}.docx"
+    p = DST / f"Additional_file_{n}.docx"
     doc.save(p)
     print("寫出", p.relative_to(ROOT))
 
@@ -210,7 +210,7 @@ ID_NOTE = ("Item identifiers give the examination year in the Republic of China 
 # 附錄 1：排除題與重用題
 # --------------------------------------------------------------------------
 def app1():
-    doc = new_doc("Multimedia Appendix 1. Excluded items and 2026 items that reused "
+    doc = new_doc("Additional file 1. Excluded items and 2026 items that reused "
                   "earlier text")
     para(doc, ID_NOTE)
 
@@ -282,7 +282,7 @@ def app1():
 # 附錄 2：system prompt
 # --------------------------------------------------------------------------
 def app2():
-    doc = new_doc("Multimedia Appendix 2. System prompts, hashes, and the revision "
+    doc = new_doc("Additional file 2. System prompts, hashes, and the revision "
                   "made during data collection")
     spec = json.load(open(OUT / "prompt_spec.json", encoding="utf-8"))["conditions"]
     old = json.load(open(V1_OUT / "archive/prompt_spec_v2_stale_20260912.json",
@@ -342,7 +342,7 @@ def app2():
          f"under C-v2 ({n_b + n_c} in total), from {len(models_v2)} models; none from "
          f"{' or '.join(missing)}. The counts include failed requests."],
         [t_bc[-1][:10], "claude-opus-5 found to return an empty refusal to all 960 "
-         "C-v2 requests; trigger localized by bisection (Multimedia Appendix 3)"],
+         "C-v2 requests; trigger localized by bisection (Additional file 3)"],
         [t_val[0][:10], f"Final version verified on claude-opus-5: 25 items × 2 "
          f"conditions, {sum(r['stop_reason'] == 'end_turn' for r in val)}/{len(val)} "
          "normal terminations"],
@@ -363,7 +363,7 @@ def app2():
 # 附錄 3：拒答事件
 # --------------------------------------------------------------------------
 def app3():
-    doc = new_doc("Multimedia Appendix 3. Refusal event under the first system prompt "
+    doc = new_doc("Additional file 3. Refusal event under the first system prompt "
                   "and the bisection protocol")
     bc = rjsonl(V1_OUT / "archive/responses_BC_v2_20260903.jsonl")
 
@@ -416,7 +416,7 @@ def app3():
         "Conclusion: the trigger was the instruction to give the answer before the "
         "reasoning, not a particular string. Rule 2 was rewritten to put reasoning first "
         "and the answer on the last line, in both languages, with the other rules "
-        "unchanged (Multimedia Appendix 2).",
+        "unchanged (Additional file 2).",
     ]
     for i, s in enumerate(steps, 1):
         para(doc, s, bold_lead=f"Step {i}. ")
@@ -446,7 +446,7 @@ def app3():
 # 附錄 4：重測信度
 # --------------------------------------------------------------------------
 def app4():
-    doc = new_doc("Multimedia Appendix 4. Measurement reliability: test-retest agreement "
+    doc = new_doc("Additional file 4. Measurement reliability: test-retest agreement "
                   "and blinded audit of answer extraction")
     rt = [r for r in rcsv(OUT / "gemini_retest.csv") if r["condition"] in ("A", "B")]
     para(doc, "Origin of the data. The Google batches of the main run returned responses "
@@ -519,8 +519,8 @@ def app4():
                "adjudicator recorded as UNCLEAR or NONE, and "
                f"{nl} were recorded as a different option. The 3 discordant cases in "
                "the 2026 and gemini-3.8-flash batches were truncated responses to the "
-               "same item (115-047), recorded as UNCLEAR on review (Multimedia "
-               "Appendix 5).")
+               "same item (115-047), recorded as UNCLEAR on review (Additional "
+               "file 5).")
     save(doc, 4)
 
 
@@ -536,7 +536,7 @@ def wilson(k, n, z=1.959964):   # 與 5_analyze.R 的 wilson_ci 相同
 # 附錄 5：截斷回應
 # --------------------------------------------------------------------------
 def app5():
-    doc = new_doc("Multimedia Appendix 5. Review rule and results for truncated "
+    doc = new_doc("Additional file 5. Review rule and results for truncated "
                   "responses", landscape=True)
     para(doc, "Rule. ", )
     doc.paragraphs[-1].runs[0].bold = True
@@ -659,7 +659,7 @@ def check_against(cells, path):
 
 
 def app6():
-    doc = new_doc("Multimedia Appendix 7. Full results for each model × condition, "
+    doc = new_doc("Additional file 7. Full results for each model × condition, "
                   "with both denominators", landscape=True)
     para(doc, "All answering opportunities: the primary denominator, with MULTI, NONE, "
               "and UNCLEAR scored as incorrect. Committed responses: responses that gave "
@@ -764,7 +764,7 @@ def app6():
 # 附錄 7：兩兩比較
 # --------------------------------------------------------------------------
 def app7():
-    doc = new_doc("Multimedia Appendix 8. All pairwise model comparisons in both periods",
+    doc = new_doc("Additional file 8. All pairwise model comparisons in both periods",
                   landscape=False)
     para(doc, "Each comparison is the odds ratio of the first model relative to the "
               "second, from the GEE with items as clusters (binomial distribution, logit "
